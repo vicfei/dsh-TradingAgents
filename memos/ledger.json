@@ -75,10 +75,18 @@
    "confidence": "58",
    "committee": "tradingagents/v1",
    "memo": "AAPL-2026-11-19.md",
-   "pending": true,
+   "pending": false,
    "synthetic": false,
    "review": false,
-   "added_at": "2026-11-20T01:41:08"
+   "added_at": "2026-11-20T01:41:08",
+   "raw_return": 0.0334,
+   "alpha": -0.0291,
+   "entry_date": "2026-11-20",
+   "exit_date": "2026-11-30",
+   "resolution_date": "2026-11-30",
+   "benchmark": "SPY",
+   "holding_days": 5,
+   "reflection": "The 5-day alpha of -2.9% (raw +3.3% versus a stronger SPY) undercuts the HOLD's implicit neutral-to-constructive stance, though five days is far too short to judge a thesis built on a single fiscal year's fundamentals. What this window does not support is the trend claim [B9]: the stock lagged the index even while rising, which is exactly the relative-weakness signal the SMA60 invalidation was meant to catch. Next time, pair the absolute trend trigger with a relative-strength check against SPY so a rising-but-lagging tape registers as deterioration rather than confirmation."
   },
   {
    "ticker": "sh600519",
@@ -107,10 +115,18 @@
    "confidence": "62",
    "committee": "tradingagents/v1",
    "memo": "600519-2026-11-25.md",
-   "pending": true,
+   "pending": false,
    "synthetic": false,
    "review": false,
-   "added_at": "2026-11-25T10:32:41"
+   "added_at": "2026-11-25T10:32:41",
+   "raw_return": 0.0109,
+   "alpha": -0.0429,
+   "entry_date": "2026-11-26",
+   "exit_date": "2026-12-03",
+   "resolution_date": "2026-12-03",
+   "benchmark": "000001.SS",
+   "holding_days": 5,
+   "reflection": "The 5-day alpha of -4.3% (raw +1.1% versus a stronger 000001.SS) undercuts the directional call, though five sessions is too short to judge a thesis built around SMA60 confluence and cost-range structure. What this window damages is the relative-strength premise: the stock lagged the index even while rising, so the \"trend case\" [B1][B2] is not being confirmed by leadership. Next time, benchmark the entry against the index's concurrent move before assigning 62 confidence, since a positive raw return can mask negative alpha."
   }
  ]
 }
