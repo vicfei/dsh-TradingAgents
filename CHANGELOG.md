@@ -1,3 +1,12 @@
+## 0.5.0 (2026-12-14) — decision supply & honest windows
+
+Theme: the record is the product — keep it fed, keep it honest. Plus live-verified compatibility with @deepseek-ai/dsh 0.3.0-rc.1.
+
+- **dsh 0.3.0-rc.1 compatibility (#64/#65)**: the skill is now actually discoverable — dsh-skill-filesystem never walks installed bundle packages, so the bundle patch wires `customSkillDirs` (official dsh-sdk-app idiom; resolved by package name — the patch JS sandbox baseUrl points at the profile, not the package). `committee_session(ticker=DEMO)` short-circuits to the packaged offline card instead of dying on the live ladder (`KeyError: qfqday` before). Six-surface live matrix green.
+- **Ledger safety + self-publishing snapshots (#66)**: `--index` merges by default — settlement fields survive (the old rebuild-on-index silently wiped them, incident 2026-12-14; `--rebuild` is now the explicit destructive path). Every settlement day auto-writes the track-record snapshot; snapshots carry an honesty header (`n = N settled · P positive / N-P negative — published as-is`). n=6 catch-up snapshot shipped; README status refreshed.
+- **Decision supply — watchlist scan (#67/#68)**: `scripts/watchlist.py` convenes the committee on rotating picks from `data/watchlist.json` (6 US + 5 CN starters); the rotation state IS the ledger (never-decided first, then longest-stale; pending never stacked); cards are built via `fetch_card.py` first — the engine's inline path can fall back to the DEMO card on channel hiccups and the S1 guard (rightly) refuses synthetic-as-real. First live scan (2026-12-14): AMD PASS@72, META PASS@62, 000001 HOLD@58, 300750 PASS@62.
+- **Per-decision settlement windows (#69)**: PASS/HOLD grade over **20 sessions** (abstentions judged on the thesis horizon — the reflections kept saying "5 days is too short", and a HOLD is not a 5-day directional bet); directional verdicts stay 5. Window chosen at settle time, recorded per entry; PASS/HOLD reflections carry abstention semantics (positive alpha = gave up upside). Record at release: n=6 settled (3 positive / 3 negative) + 4 pending.
+
 ## 0.4.0 (2026-11-25) — A-share parity
 
 The theme: **the A-share card now equals the US card** (S6 replan #50, driven by the CN audit + the TradingAgents-CN market validation). Plus the ledger's first compounding evidence.
