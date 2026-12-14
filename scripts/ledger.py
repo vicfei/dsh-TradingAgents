@@ -32,6 +32,18 @@ MEMOS = os.environ.get("TRADINGAGENTS_MEMOS") or os.path.join(KIT, "memos")
 LANG = os.environ.get("TRADINGAGENTS_LANG") or "en"
 HOLDING_DAYS = int(os.environ.get("TRADINGAGENTS_HOLDING_DAYS") or "5")
 
+# Per-decision settlement windows (P1.2, 2026-12-14): an abstention or a hold is
+# not a 5-day directional bet — the reflections kept saying "5 days is too short
+# to judge the thesis". Directional verdicts keep the 5-session window; PASS/HOLD
+# are graded over the thesis horizon (20 sessions), so an abstention is judged on
+# what it missed, not on week-noise. The window is chosen at settle time from the
+# decision and recorded per entry (holding_days).
+WINDOW_DAYS = {"PASS": 20, "HOLD": 20}
+
+
+def holding_for(decision):
+    return WINDOW_DAYS.get(str(decision or "").upper(), HOLDING_DAYS)
+
 BENCHMARKS = {"us": "SPY", "cn": "000001.SS"}  # A-share benchmark = SSE Composite
 
 
@@ -316,6 +328,10 @@ def reflect(entry, memo_text):
         "你是交易分析师，正在复盘自己过去的决策——结果已知。\n"
         f"结果覆盖自决策日次一收盘起 {entry.get('holding_days', HOLDING_DAYS)} 个交易日，可能短于决策本意的持有周期。\n"
         "写恰好 2-4 句平实散文（不要列表/标题/markdown）：1) 这 {0} 日 alpha 对方向判断说明了什么（引用数字）；窗口太短不足以检验论点就直说。2) 这个窗口支持或削弱了论点的哪一部分。3) 一条用于下次同类分析的具体教训。".format(entry.get('holding_days', HOLDING_DAYS)))
+    if str(entry.get("decision", "")).upper() in ("PASS", "HOLD"):  # abstention semantics, not a sized bet
+        prompt += tt("\nThis was a PASS/HOLD (no position taken or changed): positive alpha means the abstention "
+                     "gave up upside; negative alpha means it avoided a drawdown. Weigh accordingly.",
+                     "\n这是 PASS/HOLD（未建仓/未变动）：正 alpha=弃权错失上行，负 alpha=避开回撤。请据此权衡。")
     body = {"model": "deepseek-chat", "temperature": 0, "messages": [
         {"role": "system", "content": prompt},
         {"role": "user", "content": tt(
@@ -346,12 +362,13 @@ def settle(only=None):
         if not re.match(r"\d{4}-\d{2}-\d{2}", d):
             skipped.append((e["ticker"], d, "unparseable date"))
             continue
+        holding = holding_for(e.get("decision"))
         start = (dt.date.fromisoformat(d) - dt.timedelta(days=10)).isoformat()
-        end = (dt.date.fromisoformat(d) + dt.timedelta(days=round((HOLDING_DAYS + 1) * 7 / 5) + 10)).isoformat()
+        end = (dt.date.fromisoformat(d) + dt.timedelta(days=round((holding + 1) * 7 / 5) + 10)).isoformat()
         try:
             stock, market = closes_for(e["ticker"], start, end)
             bench, _ = closes_for(BENCHMARKS[market], start, end)
-            res = settle_return(stock, bench, d)
+            res = settle_return(stock, bench, d, holding=holding)
         except Exception as exc:
             skipped.append((e["ticker"], d, f"{type(exc).__name__}: {str(exc)[:60]}"))
             continue
@@ -359,7 +376,7 @@ def settle(only=None):
             incomplete.append((e["ticker"], d, f"window not fully traded ({len([x for x in stock if x > d])} sessions after decision)"))
             continue  # genuine pending — retry next pass
         e.update(res)
-        e.update({"benchmark": BENCHMARKS[market], "holding_days": HOLDING_DAYS, "pending": False})
+        e.update({"benchmark": BENCHMARKS[market], "holding_days": holding, "pending": False})
         try:
             memo_text = open(os.path.join(MEMOS, e["memo"]), encoding="utf-8").read()
             e["reflection"] = reflect(e, memo_text)
@@ -402,7 +419,7 @@ def report():
     path = os.path.join(out_dir, _dt.date.today().isoformat() + ".md")
     with open(path, "w", encoding="utf-8") as f:
         f.write("# Track record — real settlements (auto-snapshot)\n\n")
-        f.write("> Settlement discipline: entry at the first close strictly after the decision date; exit 5 sessions later; never scores the live bar; unresolved windows stay pending. REVIEW entries are not verdicts and never settle. Not investment advice.\n\n")
+        f.write("> Settlement discipline: entry at the first close strictly after the decision date; exit 5 sessions later for directional verdicts (BUY/OVERWEIGHT/UNDERWEIGHT/SELL), 20 sessions for PASS/HOLD (abstentions are graded on the thesis horizon, not week-noise); never scores the live bar; unresolved windows stay pending. REVIEW entries are not verdicts and never settle. Not investment advice.\n\n")
         if rows_real:
             n = len(rows_real)
             pos = sum(1 for e in rows_real if isinstance(e.get("alpha"), (int, float)) and e["alpha"] > 0)
