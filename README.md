@@ -124,14 +124,19 @@ only, never data**. Live E2E: a real Moutai trail → OVERWEIGHT@58 with the
 
 ## Status & roadmap
 
-v1 engine shipped (npm 0.1.1, English-first): 6-role committee + guest seats + OpenBB
-zero-key rich cards + CI. The **track-record loop** is live: every archived verdict
-becomes a pending ledger entry; once its 5-trading-day window trades out it settles with
-raw return and alpha vs the market benchmark (SPY / SSE Composite), a short reflection
-is written, and the next committee session reads the lessons before ruling
-(`tradingagents settle`). See [ROADMAP](ROADMAP.md) for the launch battle (marketplace +
-channels), the verdict dual-exit work, and the ecosystem track (portfolio committee,
-typed-tools plugin, IC-MEMO spec).
+v0.4 shipped (npm `dsh-tradingagents`, English-first): 6-role committee + guest seats,
+zero-key rich cards for **both** US (OpenBB: CBOE quote/K-line/IV + SEC 10-K + nasdaq
+news) and A-shares (F10 fundamentals + industry + news, microstructure injection,
+chip distribution), as-of historical mode, typed tools verified live against
+`@deepseek-ai/dsh` 0.3.0-rc.1. The **track-record loop** is live: every archived verdict
+becomes a pending ledger entry; once its window trades out it settles with raw return
+and alpha vs the market benchmark (SPY / SSE Composite), a short reflection is written,
+the next committee session reads the lessons before ruling (`tradingagents settle`), and
+every settlement day auto-publishes a snapshot. The record is published **as-is — losses
+included** (n=6 to date: 3 positive, 3 negative alpha; see
+[docs/track-record/](docs/track-record/)). Not investment advice. See
+[ROADMAP](ROADMAP.md) for the launch battle, the verdict dual-exit work, and the
+ecosystem track (portfolio committee, typed-tools plugin, IC-MEMO spec).
 
 ## Credits & disclaimer
 
