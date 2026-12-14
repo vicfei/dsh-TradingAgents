@@ -68,12 +68,20 @@ export async function apply(ctx) {
     execute(args) {
       let data = args.data;
       if (!data) {
-        const card = path.join(process.cwd(), "cards", `${args.ticker}.json`);
-        if (!existsSync(card)) {
-          run("fetch_card.py", ["--ticker", args.ticker, ...(args.date ? ["--date", args.date] : []),
-                                ...(args.lang ? ["--lang", args.lang] : [])]);
+        // DEMO never fetches: the offline synthetic card ships in the package —
+        // the engine's demo path knows this, but the tool pre-builds cards via
+        // fetch_card.py, which has no DEMO branch and dies on the live ladder
+        // (KeyError: 'qfqday', caught live on dsh 0.3.0-rc.1).
+        if (args.ticker.toUpperCase() === "DEMO") {
+          data = path.join(ROOT, "data", "demo", "DEMO.json");
+        } else {
+          const card = path.join(process.cwd(), "cards", `${args.ticker}.json`);
+          if (!existsSync(card)) {
+            run("fetch_card.py", ["--ticker", args.ticker, ...(args.date ? ["--date", args.date] : []),
+                                  ...(args.lang ? ["--lang", args.lang] : [])]);
+          }
+          data = card;
         }
-        data = card;
       }
       const extra = [
         ...(args.guests ? ["--guests", args.guests] : []),

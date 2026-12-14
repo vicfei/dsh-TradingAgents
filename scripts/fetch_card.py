@@ -625,6 +625,17 @@ def main():
                     help="as-of historical date YYYY-MM-DD (<= today): bars/technicals/52w truncated, "
                          "SEC statements cut by period end, live quote/IV/news withheld (no point-in-time source)")
     args = ap.parse_args()
+    if args.ticker.upper() == "DEMO":
+        # DEMO never touches the network: stage the packaged offline card and exit.
+        # (The engine's demo mode already knows this; this guards direct card builds —
+        # caught live when the committee_session tool pre-built a card for DEMO.)
+        src = os.path.join(KIT, "data", "demo", "DEMO.json")
+        out = args.out or os.path.join(CARDS, "DEMO.json")
+        os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+        with open(src, "rb") as f, open(out, "wb") as g:
+            g.write(f.read())
+        print(f"card = {out} (offline demo data, no network)")
+        return
     as_of = parse_as_of(args.date)
     LANG = args.lang
     market = args.market
