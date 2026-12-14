@@ -230,6 +230,51 @@ jobs:
           print("watchlist-rotation:", "GREEN" if not FAILS else "RED (%d)" % len(FAILS))
           sys.exit(1 if FAILS else 0)
           WL_EOF
+      # P1.2: abstentions are graded on the thesis horizon, not week-noise
+      - name: window semantics unit check
+        run: |
+          set -e
+          python3 - <<'WIN_EOF'
+          import datetime as dt
+          import os, sys, tempfile
+          os.environ["TRADINGAGENTS_LEDGER"] = os.path.join(tempfile.mkdtemp(), "ledger.json")
+          os.environ["TRADINGAGENTS_MEMOS"] = tempfile.mkdtemp()
+          sys.path.insert(0, "scripts")
+          import ledger as L
+          FAILS = []
+          def check(name, cond):
+              print(("PASS" if cond else "FAIL"), name)
+              if not cond: FAILS.append(name)
+          check("window map: PASS/HOLD 20, directional 5, case-insensitive, None safe",
+                L.holding_for("PASS") == 20 and L.holding_for("hold") == 20
+                and L.holding_for("BUY") == 5 and L.holding_for("OVERWEIGHT") == 5
+                and L.holding_for("SELL") == 5 and L.holding_for(None) == 5)
+          days = []
+          d = dt.date(2026, 11, 2)
+          while len(days) < 30:
+              if d.weekday() < 5: days.append(d.isoformat())
+              d += dt.timedelta(days=1)
+          stock = {x: 100.0 + i for i, x in enumerate(days)}
+          bench = {x: 100.0 for x in days}
+          res = L.settle_return(stock, bench, "2026-11-02", holding=20, today=days[-1])
+          check("PASS exit = 20 sessions after entry", res["exit_date"] == days[21])
+          res5 = L.settle_return(stock, bench, "2026-11-02", holding=5, today=days[-1])
+          check("directional exit stays 5 sessions after entry", res5["exit_date"] == days[6])
+          M = os.environ["TRADINGAGENTS_MEMOS"]
+          open(os.path.join(M, "m.md"), "w").write("x")
+          L.save({"entries": [
+              {"ticker": "P1", "date": "2026-11-02", "decision": "PASS", "confidence": "60", "memo": "m.md", "pending": True, "synthetic": False, "review": False},
+              {"ticker": "D1", "date": "2026-11-02", "decision": "OVERWEIGHT", "confidence": "60", "memo": "m.md", "pending": True, "synthetic": False, "review": False}]})
+          L.reflect = lambda e, m: "r"
+          L.closes_for = lambda t, s, e: (dict(stock), "us")
+          settled, skipped, incomplete = L.settle()
+          by = {e["ticker"]: e for e in L.load()["entries"]}
+          check("settle() grades PASS at holding_days=20", by["P1"]["pending"] is False and by["P1"]["holding_days"] == 20)
+          check("settle() grades OVERWEIGHT at holding_days=5", by["D1"]["pending"] is False and by["D1"]["holding_days"] == 5)
+          check("both settled, none skipped", len(settled) == 2 and not skipped)
+          print("window-semantics:", "GREEN" if not FAILS else "RED (%d)" % len(FAILS))
+          sys.exit(1 if FAILS else 0)
+          WIN_EOF
       # S1 guard: ticker != DEMO with the default DEMO card must refuse (no mislabeled synthetic verdicts)
       - name: family-bridge converter unit check
         run: |

@@ -234,7 +234,7 @@ Driver: the 12-14 audit — record flipped to n=6 (3 pos / 3 neg), the loop idle
       never stacked), pools in `data/watchlist.json`, engine runs with
       `--save` so memos archive and the ledger merge-indexes; cron Mondays
       07:00 (after the 06:30 settle, so fresh lessons feed the new sessions)
-- [ ] P1.2 per-decision settlement windows: PASS/HOLD graded on a 20-session
+- [x] P1.2 per-decision settlement windows: PASS/HOLD graded on a 20-session
       window (abstentions and holds are not 5-day directional bets); BUY/
       OVERWEIGHT/UNDERWEIGHT/SELL stay 5
 - [ ] P1.3 first live scan verified end-to-end (watchlist → memos → pending
