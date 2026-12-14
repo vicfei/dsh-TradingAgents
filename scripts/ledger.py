@@ -19,8 +19,9 @@ Ledger file: env TRADINGAGENTS_LEDGER, else <repo>/memos/ledger.json (local arti
 Synthetic DEMO entries are recorded but never settled.
 
 Usage:
-  python3 scripts/ledger.py --index            # rebuild from memos/*.md
-  python3 scripts/ledger.py --settle           # settle due pending entries
+  python3 scripts/ledger.py --index            # merge-index memos/*.md (settlements preserved)
+  python3 scripts/ledger.py --index --rebuild  # DESTRUCTIVE: reset every entry to pending
+  python3 scripts/ledger.py --settle           # settle due pending entries (auto-snapshots on any settlement)
   python3 scripts/ledger.py --context NVDA     # print the PM track-record block
 """
 import argparse, datetime as dt, json, os, re, subprocess, sys
@@ -389,19 +390,50 @@ def context_block(ticker, limit=5):
     return "\n\n".join(parts)
 
 
+def report():
+    """Write docs/track-record/<today>.md; returns the path. Called by --report
+    and automatically by --settle whenever anything settles."""
+    import datetime as _dt
+    ledger = load()
+    rows_real = [e for e in ledger["entries"] if not e.get("pending") and not e.get("synthetic") and not e.get("review")]
+    rows_pending = [e for e in ledger["entries"] if e.get("pending") and not e.get("synthetic")]
+    out_dir = os.path.join(KIT, "docs", "track-record")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, _dt.date.today().isoformat() + ".md")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("# Track record — real settlements (auto-snapshot)\n\n")
+        f.write("> Settlement discipline: entry at the first close strictly after the decision date; exit 5 sessions later; never scores the live bar; unresolved windows stay pending. REVIEW entries are not verdicts and never settle. Not investment advice.\n\n")
+        if rows_real:
+            n = len(rows_real)
+            pos = sum(1 for e in rows_real if isinstance(e.get("alpha"), (int, float)) and e["alpha"] > 0)
+            f.write(f"**n = {n} settled · {pos} positive alpha / {n - pos} negative — published as-is, losses included.**\n\n")
+            f.write("| ticker | decision | conf | entry | exit | raw | alpha |\n|---|---|---|---|---|---|---|\n")
+            for e in rows_real:
+                f.write(f"| {e['ticker']} | {e['decision']} | {e['confidence']} | {e.get('entry_date','')} | {e.get('exit_date','')} | {e.get('raw_return',''):+.1%} | {e.get('alpha',''):+.1%} |\n" if isinstance(e.get('raw_return'), (int, float)) else f"| {e['ticker']} | {e['decision']} | {e['confidence']} | — | — | — | — |\n")
+        else:
+            f.write("_No real entry has settled yet — the first settles when its 5-session window completes._\n")
+        if rows_pending:
+            f.write(f"\nPending real entries ({len(rows_pending)}): " + ", ".join(f"{e['ticker']}@{e['date']}" for e in rows_pending) + "\n")
+    return path
+
+
 def main():
     global LANG
     ap = argparse.ArgumentParser()
-    ap.add_argument("--index", action="store_true", help="(re)index memos/*.md into pending entries")
-    ap.add_argument("--settle", action="store_true", help="settle due pending entries (prices + reflection)")
+    ap.add_argument("--index", action="store_true", help="(merge)index memos/*.md into entries — settlements preserved")
+    ap.add_argument("--rebuild", action="store_true", help="DESTRUCTIVE: with --index, resets every entry to pending (drops settlement fields)")
+    ap.add_argument("--settle", action="store_true", help="settle due pending entries (prices + reflection; auto-snapshot on any settlement)")
     ap.add_argument("--context", help="print the PM track-record block for a ticker")
     ap.add_argument("--report", action="store_true", help="write docs/track-record/<today>.md snapshot (settled real entries; pending listed separately)")
     ap.add_argument("--lang", choices=("en", "zh"), default=LANG)
     args = ap.parse_args()
     LANG = args.lang
+    if args.rebuild and not args.index:
+        ap.error("--rebuild only makes sense together with --index")
     if args.index:
-        n = len(index(rebuild=True)["entries"])
-        print(tt(f"ledger indexed: {n} entries → {LEDGER}", f"台账重建：{n} 条 → {LEDGER}"))
+        n = len(index(rebuild=args.rebuild)["entries"])
+        print(tt(f"ledger indexed: {n} entries → {LEDGER}" + (" (REBUILT — settlements reset)" if args.rebuild else " (merge)"),
+                 f"台账索引：{n} 条 → {LEDGER}" + ("（重建——结算已重置）" if args.rebuild else "（合并）")))
     if args.settle:
         settled, skipped, incomplete = settle()
         for t, d, a in settled:
@@ -413,26 +445,12 @@ def main():
         elif not settled:
             print(tt(f"pending: {len(incomplete)} window(s) not fully traded · {len(skipped)} fetch failure(s) — all retried next pass",
                      f"待结算：{len(incomplete)} 个窗口未走满 · {len(skipped)} 个取数失败——均下次重试"), file=sys.stderr)
+        if settled:  # a settlement day is a publishing day — snapshot rides the settle pass
+            p = report()
+            print(tt(f"snapshot → {p}", f"快照 → {p}"))
     if args.report:
-        import datetime as _dt
-        ledger = load()
-        rows_real = [e for e in ledger["entries"] if not e.get("pending") and not e.get("synthetic") and not e.get("review")]
-        rows_pending = [e for e in ledger["entries"] if e.get("pending") and not e.get("synthetic")]
-        out_dir = os.path.join(KIT, "docs", "track-record")
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, _dt.date.today().isoformat() + ".md")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write("# Track record — real settlements (auto-snapshot)\n\n")
-            f.write("> Settlement discipline: entry at the first close strictly after the decision date; exit 5 sessions later; never scores the live bar; unresolved windows stay pending. REVIEW entries are not verdicts and never settle. Not investment advice.\n\n")
-            if rows_real:
-                f.write("| ticker | decision | conf | entry | exit | raw | alpha |\n|---|---|---|---|---|---|---|\n")
-                for e in rows_real:
-                    f.write(f"| {e['ticker']} | {e['decision']} | {e['confidence']} | {e.get('entry_date','')} | {e.get('exit_date','')} | {e.get('raw_return',''):+.1%} | {e.get('alpha',''):+.1%} |\n" if isinstance(e.get('raw_return'), (int, float)) else f"| {e['ticker']} | {e['decision']} | {e['confidence']} | — | — | — | — |\n")
-            else:
-                f.write("_No real entry has settled yet — the first settles when its 5-session window completes._\n")
-            if rows_pending:
-                f.write(f"\nPending real entries ({len(rows_pending)}): " + ", ".join(f"{e['ticker']}@{e['date']}" for e in rows_pending) + "\n")
-        print(tt(f"report → {path}", f"报告 → {path}"))
+        p = report()
+        print(tt(f"report → {p}", f"报告 → {p}"))
     if args.context:
         print(context_block(args.context))
 

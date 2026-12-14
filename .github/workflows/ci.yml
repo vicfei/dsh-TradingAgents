@@ -134,6 +134,73 @@ jobs:
           print("settle-integrity:", "GREEN" if not FAILS else "RED (%d)" % len(FAILS))
           sys.exit(1 if FAILS else 0)
           SETTLE_EOF
+      # incident 2026-12-14: `--index` rebuilt from memos and silently dropped every
+      # settlement field. Merge is the only default; rebuild is opt-in.
+      - name: ledger merge-semantics unit check
+        run: |
+          set -e
+          python3 - <<'MERGE_EOF'
+          import os, subprocess, sys, tempfile, json
+          T = tempfile.mkdtemp()
+          os.environ["TRADINGAGENTS_LEDGER"] = os.path.join(T, "ledger.json")
+          os.environ["TRADINGAGENTS_MEMOS"] = os.path.join(T, "memos")
+          os.makedirs(os.environ["TRADINGAGENTS_MEMOS"])
+          sys.path.insert(0, "scripts")
+          import ledger as L
+          FAILS = []
+          def check(name, cond):
+              print(("PASS" if cond else "FAIL"), name)
+              if not cond: FAILS.append(name)
+          def memo(ticker, date, decision="BUY", conf="60"):
+              return (f"# IC-MEMO · {ticker} · {date}\n\n```yaml\nticker: {ticker}\nas_of: {date}\n"
+                      f"committee: test\ndecision: {decision}\nconfidence: {conf}\n```\n\nbody\n")
+          M = os.environ["TRADINGAGENTS_MEMOS"]
+          open(os.path.join(M, "A-2026-12-01.md"), "w").write(memo("A", "2026-12-01"))
+          open(os.path.join(M, "B-2026-12-02.md"), "w").write(memo("B", "2026-12-02", "PASS", "55"))
+          # seed: A already settled with real fields; B not yet in the ledger
+          L.save({"entries": [{
+              "ticker": "A", "date": "2026-12-01", "decision": "BUY", "confidence": "60",
+              "committee": "test", "memo": "A-2026-12-01.md", "pending": False, "synthetic": False,
+              "review": False, "added_at": "2026-12-03T09:00:00",
+              "raw_return": 0.05, "alpha": 0.08, "entry_date": "2026-12-02",
+              "exit_date": "2026-12-09", "resolution_date": "2026-12-09",
+              "benchmark": "SPY", "holding_days": 5, "reflection": "kept verbatim"}]})
+          # 1) in-process merge: settlement survives, new memo appended
+          led = L.index()  # engine --save path (rebuild=False)
+          by = {e["ticker"]: e for e in led["entries"]}
+          check("merge keeps settled entry", by["A"]["pending"] is False and by["A"]["alpha"] == 0.08)
+          check("merge keeps reflection verbatim", by["A"]["reflection"] == "kept verbatim")
+          check("merge adds new memo as pending", by.get("B", {}).get("pending") is True)
+          # 2) CLI --index must merge too (the incident path)
+          r = subprocess.run([sys.executable, "scripts/ledger.py", "--index"], capture_output=True, text=True)
+          check("--index exits 0", r.returncode == 0)
+          by = {e["ticker"]: e for e in L.load()["entries"]}
+          check("--index preserves settlements", by["A"]["pending"] is False and by["A"].get("alpha") == 0.08)
+          check("--index preserves memo count", len(by) == 2)
+          # 3) --rebuild is the explicit destructive path
+          r = subprocess.run([sys.executable, "scripts/ledger.py", "--index", "--rebuild"], capture_output=True, text=True)
+          by = {e["ticker"]: e for e in L.load()["entries"]}
+          check("--rebuild resets to pending", by["A"]["pending"] is True and "alpha" not in by["A"])
+          # 4) --rebuild alone is rejected
+          r = subprocess.run([sys.executable, "scripts/ledger.py", "--rebuild"], capture_output=True, text=True)
+          check("--rebuild without --index errors", r.returncode != 0)
+          # 5) snapshot: honesty header counts positives and negatives
+          L.save({"entries": [
+              {"ticker": "X", "date": "2026-12-01", "decision": "BUY", "confidence": "60", "memo": "A-2026-12-01.md",
+               "pending": False, "synthetic": False, "review": False, "raw_return": 0.01, "alpha": 0.02,
+               "entry_date": "2026-12-02", "exit_date": "2026-12-09", "benchmark": "SPY", "holding_days": 5},
+              {"ticker": "Y", "date": "2026-12-01", "decision": "PASS", "confidence": "55", "memo": "A-2026-12-01.md",
+               "pending": False, "synthetic": False, "review": False, "raw_return": -0.01, "alpha": -0.03,
+               "entry_date": "2026-12-02", "exit_date": "2026-12-09", "benchmark": "SPY", "holding_days": 5},
+              {"ticker": "Z", "date": "2026-12-01", "decision": "HOLD", "confidence": "58", "memo": "A-2026-12-01.md",
+               "pending": True, "synthetic": False}]})
+          p = L.report()
+          body = open(p, encoding="utf-8").read()
+          check("snapshot honesty line", "**n = 2 settled · 1 positive alpha / 1 negative" in body)
+          check("snapshot lists pending separately", "Pending real entries (1): Z@2026-12-01" in body)
+          print("merge-semantics:", "GREEN" if not FAILS else "RED (%d)" % len(FAILS))
+          sys.exit(1 if FAILS else 0)
+          MERGE_EOF
       # S1 guard: ticker != DEMO with the default DEMO card must refuse (no mislabeled synthetic verdicts)
       - name: family-bridge converter unit check
         run: |
