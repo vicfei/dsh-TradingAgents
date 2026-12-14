@@ -54,15 +54,30 @@ def pick_batch(pools, entries, us_n, cn_n):
     return out
 
 
-def convene(ticker, timeout_s=600):
-    """Run one committee session with --save (memo archived, ledger merge-indexed)."""
+def convene(ticker, timeout_s=900):
+    """Build the card first, then run one committee session with --save.
+
+    The engine's inline card path falls back to the packaged DEMO card when a
+    channel hiccups, and the S1 guard (rightly) refuses to rule on synthetic
+    data under a real ticker — caught live on the first scan (2026-12-14).
+    fetch_card.py carries the full channel ladder and fails honestly, which is
+    what a scheduled scan needs.
+    """
+    card = os.path.join(KIT, "cards", f"{ticker}.json")
+    r0 = subprocess.run([sys.executable, os.path.join(KIT, "scripts", "fetch_card.py"),
+                         "--ticker", ticker],
+                        cwd=KIT, capture_output=True, text=True, timeout=300)
+    if r0.returncode != 0:
+        tail = (r0.stderr or r0.stdout).strip().splitlines()
+        return r0.returncode, "", tail[-1] if tail else "fetch_card.py failed"
     r = subprocess.run([sys.executable, os.path.join(KIT, "scripts", "tradingagents.py"),
-                        "--ticker", ticker, "--save"],
+                        "--ticker", ticker, "--data", card, "--save"],
                        cwd=KIT, capture_output=True, text=True, timeout=timeout_s)
     verdict = ""
     for line in r.stdout.splitlines():
-        if line.startswith("Verdict ") or "Verdict **" in line:
-            verdict = line.strip()[:120]
+        s = line.strip()
+        if s.startswith("Verdict ") or "Verdict **" in s:  # memo heads it as a markdown bullet
+            verdict = s.lstrip("- ").strip()[:120]
     return r.returncode, verdict, (r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout).strip() else ""
 
 
