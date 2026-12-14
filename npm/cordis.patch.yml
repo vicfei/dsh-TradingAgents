@@ -3,8 +3,23 @@
 # The patch inserts the plugin into the profile's layer stack; the module
 # (lib/index.js) then registers the agent tools (committee_session,
 # verdict_settle) on ctx.tools via @deepseek-ai/dsh-tools.
-# The skill (skills/dsh-tradingagents/SKILL.md) is still discovered by
-# dsh-skill-filesystem; the CLI stays on PATH via npm bin.
+# The CLI stays on PATH via npm bin.
 - insert:
     - id: dsh-tradingagents
       name: 'dsh-tradingagents'
+# Expose the packaged skill to the host's filesystem provider.
+# dsh-skill-filesystem only scans project/user roots (.dsh/skills, ~/.dsh/skills)
+# — it does NOT walk installed bundle packages, so without this overlay the
+# SKILL.md ships but is never listed (verified live on @deepseek-ai/dsh
+# 0.3.0-rc.1: list_skills 100 entries, ours absent). Same wiring the official
+# dsh-sdk-app patch uses for @deepseek-ai/dsh-agent-preset's skills.
+# Note: customSkillDirs is last-writer-wins across overlays — on web/sdk
+# profiles dsh-sdk-app's own overlay wins; primary surfaces here are
+# tui/headless, which mount skill-filesystem without customSkillDirs.
+- id: skill-filesystem
+  config:
+    customSkillDirs:
+      # baseUrl in the patch JS sandbox points at the PROFILE directory, not this
+      # package — so resolve by package name (same idiom as dsh-sdk-app's overlay
+      # for @deepseek-ai/dsh-agent-preset), landing on this package's skills/.
+      - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-tradingagents/package.json')), 'skills')
