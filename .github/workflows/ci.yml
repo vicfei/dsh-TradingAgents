@@ -201,6 +201,35 @@ jobs:
           print("merge-semantics:", "GREEN" if not FAILS else "RED (%d)" % len(FAILS))
           sys.exit(1 if FAILS else 0)
           MERGE_EOF
+      # P1 decision supply: the rotation is pure ledger state — seal the semantics
+      - name: watchlist rotation unit check
+        run: |
+          set -e
+          python3 - <<'WL_EOF'
+          import sys
+          sys.path.insert(0, "scripts")
+          from watchlist import pick_batch, looks_cn
+          FAILS = []
+          def check(name, cond):
+              print(("PASS" if cond else "FAIL"), name)
+              if not cond: FAILS.append(name)
+          check("market classifier", looks_cn("600519") and looks_cn("sh600519") and not looks_cn("NVDA"))
+          pools = {"us": ["NVDA", "AAPL", "MSFT"], "cn": ["600519", "300750"]}
+          entries = [
+              {"ticker": "NVDA", "date": "2026-12-01", "pending": False, "synthetic": False, "review": False},
+              {"ticker": "AAPL", "date": "2026-12-05", "pending": False, "synthetic": False, "review": False},
+              {"ticker": "600519", "date": "2026-12-10", "pending": True, "synthetic": False, "review": False}]
+          b = pick_batch(pools, entries, 1, 1)
+          check("never-decided first; pending never stacked", b == {"us": ["MSFT"], "cn": ["300750"]})
+          entries.append({"ticker": "MSFT", "date": "2026-12-02", "pending": False, "synthetic": False, "review": False})
+          b = pick_batch(pools, entries, 1, 1)
+          check("rotation goes longest-stale (NVDA 12-01 beats MSFT 12-02, AAPL 12-05)", b == {"us": ["NVDA"], "cn": ["300750"]})
+          check("batch caps respected", pick_batch(pools, entries, 3, 0) == {"us": ["NVDA", "MSFT", "AAPL"], "cn": []})
+          check("synthetic/review entries do not block a ticker",
+                pick_batch({"us": ["NVDA"], "cn": []}, [{"ticker": "NVDA", "date": "2026-12-01", "pending": True, "synthetic": True, "review": False}], 1, 0) == {"us": ["NVDA"], "cn": []})
+          print("watchlist-rotation:", "GREEN" if not FAILS else "RED (%d)" % len(FAILS))
+          sys.exit(1 if FAILS else 0)
+          WL_EOF
       # S1 guard: ticker != DEMO with the default DEMO card must refuse (no mislabeled synthetic verdicts)
       - name: family-bridge converter unit check
         run: |

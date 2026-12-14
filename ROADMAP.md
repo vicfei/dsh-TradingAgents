@@ -218,3 +218,24 @@ validates the pain and confirms the settlement moat is uncontested.
       2026-11-25): first-blood post; day-7 channel review 11-29
 - [x] S6.3 chip-distribution (筹码分布) in-card derived evidence (#61)
 - [x] S6.4 release train: 0.4.0 (this PR; npm publish = owner terminal)
+
+## P1 · decision supply & honest windows (2026-12-14 →) — CURRENT
+
+Driver: the 12-14 audit — record flipped to n=6 (3 pos / 3 neg), the loop idled
+11-25 → 12-14 with nothing to settle (no new decisions), snapshots stalled at
+11-25, and reflections keep saying "5 days is too short to judge".
+
+- [x] P1.0 ledger safety + self-publishing snapshots (#66): `--index` merges
+      (settlements preserved; `--rebuild` is the explicit destructive path,
+      sealed unit gate); every settlement day auto-writes the track-record
+      snapshot; n=6 catch-up published as-is
+- [x] P1.1 decision supply — `scripts/watchlist.py` weekly scan: rotation
+      state IS the ledger (never-decided first, then longest-stale; pending
+      never stacked), pools in `data/watchlist.json`, engine runs with
+      `--save` so memos archive and the ledger merge-indexes; cron Mondays
+      07:00 (after the 06:30 settle, so fresh lessons feed the new sessions)
+- [ ] P1.2 per-decision settlement windows: PASS/HOLD graded on a 20-session
+      window (abstentions and holds are not 5-day directional bets); BUY/
+      OVERWEIGHT/UNDERWEIGHT/SELL stay 5
+- [ ] P1.3 first live scan verified end-to-end (watchlist → memos → pending
+      → auto-settle + auto-snapshot on the 06:30 cron)
