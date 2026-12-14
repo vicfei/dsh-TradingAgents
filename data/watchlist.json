@@ -1,0 +1,5 @@
+{
+  "_comment": "Decision-supply pools for scripts/watchlist.py. us = US tickers, cn = A-share codes (bare numeric or sh/sz/bj-prefixed). The scanner convenes the committee on a rotating batch (never-decided first, then longest-stale; pending entries are never stacked). Edit freely — the rotation state lives in the ledger, not here.",
+  "us": ["NVDA", "AAPL", "MSFT", "TSLA", "AMD", "META"],
+  "cn": ["600519", "300750", "000001", "601318", "600036"]
+}
