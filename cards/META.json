@@ -1,0 +1,19 @@
+{
+ "ticker": "META",
+ "as_of": "2026-12-11",
+ "price": 687.34,
+ "fundamentals": [
+  "Last 687.34 USD (intraday +5.85%) — Source: Tencent US quote (as of 2026-12-11)",
+  "Market cap ≈ $152.1B, trailing P/E ≈ 23.4x — Source: same",
+  "52-week range 524.83–777.59, price at the 64% percentile — Source: Tencent adjusted daily bars (320-day window)"
+ ],
+ "news": [],
+ "technicals": {
+  "trend": "Price is above the 60-day MA (SMA60=667.45)",
+  "momentum": "20-day momentum +10.2%",
+  "volatility": "30-day annualized volatility 46%",
+  "range52": "52-week range 524.83–777.59, price at the 64% percentile — Source: Tencent adjusted daily bars (320-day window)"
+ },
+ "_source": "tencent-gtimg",
+ "_note": "Tier2 CN-direct: real quote + K-line; fundamentals detail and news missing (needs the yfinance path)"
+}

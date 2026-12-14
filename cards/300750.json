@@ -1,0 +1,37 @@
+{
+ "ticker": "300750",
+ "as_of": "2026-12-14",
+ "price": 208.19,
+ "fundamentals": [
+  "Last 208.19 CNY (intraday +0.90%) — Source: Tencent A-share quote (as of 2026-12-14)",
+  "Market cap ≈ CNY 8870.2B, PE(TTM) ≈ 11.0x, PB ≈ 2.5x — Source: same",
+  "52-week range 199.58–458.60, price at the 3% percentile — Source: Tencent adjusted daily bars (320-day window)",
+  "Chip distribution (approx.; 320-day volume profile, 60-session memory half-life; NOT exchange float data): 10% of the volume-weighted cost basis sits at or below the last close (chip profit ratio), average cost ≈ 296.24, 90% cost range 203.95–420.34 — Source: derived from Tencent adjusted daily bars (OHLCV)",
+  "Latest report 2026-09-30 (三季报): revenue CNY 4,421B (+56.2% YoY), parent net profit CNY 645B (+31.6% YoY) — Source: EastMoney F10 financial abstract",
+  "ROE(weighted) 17.6%, gross margin 22.7%, net margin 15.7%, EPS 14.13 CNY, BPS 83.609269004268 CNY — Source: same",
+  "Industry: SW 电气设备-电源设备-储能设备; CSRC 制造业-电气机械和器材制造业 — Source: EastMoney company survey"
+ ],
+ "news": [
+  "2026-12-14 14:17 EastMoney: 主力资金监控：芯片产业链板块净流出超71亿",
+  "2026-12-14 12:04 EastMoney: 宁王大消息！储能出货火热 个股迎涨停潮(附股)",
+  "2026-12-14 10:59 EastMoney: 与长安汽车联合开发换电车型系列 宁德时代(03750)早盘涨超4%"
+ ],
+ "technicals": {
+  "trend": "Price is below the 60-day MA (SMA60=250.90)",
+  "momentum": "20-day momentum -13.4%",
+  "volatility": "30-day annualized volatility 44%",
+  "range52": "52-week range 199.58–458.60, price at the 3% percentile — Source: Tencent adjusted daily bars (320-day window)"
+ },
+ "chips": {
+  "profit_ratio": 0.0985,
+  "avg_cost": 296.24,
+  "cost_range_90": [
+   203.95,
+   420.34
+  ],
+  "last_close": 208.22,
+  "half_life_sessions": 60
+ },
+ "_source": "tencent-gtimg",
+ "_note": "A-share Tencent channel: real quote + K-line (base card); enriched: F10 fundamentals + industry + news (EastMoney family)"
+}

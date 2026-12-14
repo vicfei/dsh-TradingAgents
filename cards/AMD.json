@@ -1,0 +1,19 @@
+{
+ "ticker": "AMD",
+ "as_of": "2026-12-11",
+ "price": 420.28,
+ "fundamentals": [
+  "Last 420.28 USD (intraday +3.15%) — Source: Tencent US quote (as of 2026-12-11)",
+  "Market cap ≈ $69.3B, trailing P/E ≈ 91.2x — Source: same",
+  "52-week range 190.95–649.42, price at the 50% percentile — Source: Tencent adjusted daily bars (320-day window)"
+ ],
+ "news": [],
+ "technicals": {
+  "trend": "Price is below the 60-day MA (SMA60=528.35)",
+  "momentum": "20-day momentum -28.2%",
+  "volatility": "30-day annualized volatility 119%",
+  "range52": "52-week range 190.95–649.42, price at the 50% percentile — Source: Tencent adjusted daily bars (320-day window)"
+ },
+ "_source": "tencent-gtimg",
+ "_note": "Tier2 CN-direct: real quote + K-line; fundamentals detail and news missing (needs the yfinance path)"
+}

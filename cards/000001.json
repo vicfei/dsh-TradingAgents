@@ -1,0 +1,37 @@
+{
+ "ticker": "000001",
+ "as_of": "2026-12-14",
+ "price": 11.98,
+ "fundamentals": [
+  "Last 11.98 CNY (intraday -0.99%) — Source: Tencent A-share quote (as of 2026-12-14)",
+  "Market cap ≈ CNY 2324.8B, PE(TTM) ≈ 5.3x, PB ≈ 0.5x — Source: same",
+  "52-week range 9.80–12.45, price at the 82% percentile — Source: Tencent adjusted daily bars (320-day window)",
+  "Chip distribution (approx.; 320-day volume profile, 60-session memory half-life; NOT exchange float data): 73% of the volume-weighted cost basis sits at or below the last close (chip profit ratio), average cost ≈ 11.41, 90% cost range 10.21–12.3 — Source: derived from Tencent adjusted daily bars (OHLCV)",
+  "Latest report 2026-09-30 (三季报): revenue CNY 1,031B (+2.4% YoY), parent net profit CNY 392B (+2.2% YoY) — Source: EastMoney F10 financial abstract",
+  "ROE(weighted) 8.1%, gross margin ?, net margin 38.0%, EPS 1.94 CNY, BPS 24.56 CNY — Source: same",
+  "Industry: SW 金融-银行-股份制与城商行; CSRC 金融业-货币金融服务 — Source: EastMoney company survey"
+ ],
+ "news": [
+  "2026-12-14 14:06 EastMoney: MSCI 2026年ESG评级揭晓：中国银行业“AAA”阵营扩容至10家",
+  "2026-12-14 01:11 EastMoney: 银行提前启动年终奖理财营销 分层适配多元需求",
+  "2026-12-12 17:53 EastMoney: 1217亿元，大手笔分红来了"
+ ],
+ "technicals": {
+  "trend": "Price is above the 60-day MA (SMA60=11.78)",
+  "momentum": "20-day momentum -2.6%",
+  "volatility": "30-day annualized volatility 16%",
+  "range52": "52-week range 9.80–12.45, price at the 82% percentile — Source: Tencent adjusted daily bars (320-day window)"
+ },
+ "chips": {
+  "profit_ratio": 0.7263,
+  "avg_cost": 11.41,
+  "cost_range_90": [
+   10.21,
+   12.3
+  ],
+  "last_close": 11.98,
+  "half_life_sessions": 60
+ },
+ "_source": "tencent-gtimg",
+ "_note": "A-share Tencent channel: real quote + K-line (base card); enriched: F10 fundamentals + industry + news (EastMoney family)"
+}

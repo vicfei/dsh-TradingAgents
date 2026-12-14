@@ -127,6 +127,54 @@
    "benchmark": "000001.SS",
    "holding_days": 5,
    "reflection": "The 5-day alpha of -4.3% (raw +1.1% versus a stronger 000001.SS) undercuts the directional call, though five sessions is too short to judge a thesis built around SMA60 confluence and cost-range structure. What this window damages is the relative-strength premise: the stock lagged the index even while rising, so the \"trend case\" [B1][B2] is not being confirmed by leadership. Next time, benchmark the entry against the index's concurrent move before assigning 62 confidence, since a positive raw return can mask negative alpha."
+  },
+  {
+   "ticker": "AMD",
+   "date": "2026-12-11",
+   "decision": "PASS",
+   "confidence": "72",
+   "committee": "tradingagents/v1",
+   "memo": "AMD-2026-12-11.md",
+   "pending": true,
+   "synthetic": false,
+   "review": false,
+   "added_at": "2026-12-14T14:37:28"
+  },
+  {
+   "ticker": "META",
+   "date": "2026-12-11",
+   "decision": "PASS",
+   "confidence": "62",
+   "committee": "tradingagents/v1",
+   "memo": "META-2026-12-11.md",
+   "pending": true,
+   "synthetic": false,
+   "review": false,
+   "added_at": "2026-12-14T14:38:22"
+  },
+  {
+   "ticker": "000001",
+   "date": "2026-12-14",
+   "decision": "HOLD",
+   "confidence": "58",
+   "committee": "tradingagents/v1",
+   "memo": "000001-2026-12-14.md",
+   "pending": true,
+   "synthetic": false,
+   "review": false,
+   "added_at": "2026-12-14T14:39:08"
+  },
+  {
+   "ticker": "300750",
+   "date": "2026-12-14",
+   "decision": "PASS",
+   "confidence": "62",
+   "committee": "tradingagents/v1",
+   "memo": "300750-2026-12-14.md",
+   "pending": true,
+   "synthetic": false,
+   "review": false,
+   "added_at": "2026-12-14T14:39:52"
   }
  ]
 }
